@@ -4,9 +4,15 @@ Teclado personalizado para iOS en español con fila superior de números y una q
 
 ## Características
 
-- **5.ª fila (superior)**: Campo de texto para previsualizar/editar el dictado a la izquierda y botón **Voz** (`tinyasr`) a la derecha.
+- **5.ª fila (superior)**: Botón **OK** a la izquierda para esconder el teclado, campo de texto para previsualizar/editar el dictado y botón **Voz** (`tinyasr`) a la derecha.
 - **4.ª fila**: Números `1 2 3 4 5 6 7 8 9 0`.
-- **Filas 1–3**: Teclado QWERTY en español (`ñ`, `⇧`, `⌫`, acceso a acentos `á é í ó ú ü ¿ ¡`, cambio de teclado `🌐`, `Espacio` e `Intro`).
+- **Filas 1–3 y barra inferior**:
+  - Teclado QWERTY en español (`ñ`, `⇧`, `⌫`).
+  - Páginas de símbolos completas (`123` y `#+=`), acceso rápido a tildes y signos (`áéí`: `á é í ó ú ü ¿ ¡ « »`), panel integrado de **Emojis** (`😊`), cambio de teclado (`🌐`), `Espacio` e `Intro`.
+- **App contenedora (`Teclado Brus`)**:
+  - Cajetín de texto editable (`TextEditor`) para seleccionar, copiar, editar y borrar el texto dictado, con botones rápidos de **Copiar** y **Borrar**.
+  - **Importar audio**: Transcripción offline de archivos de audio (`.m4a`, `.mp3`, `.wav`, etc.) con `tinyasr`.
+  - **Traducción ES → EN**: Traducción local de español a inglés mediante el framework `Translation` de Apple (iOS 18+).
 - **Reconocimiento de voz offline**: Usa `TinyASR.xcframework` con el modelo `en-es-it-pt.tzf` y `silero_vad.onnx` en español (`"es"`).
 
 ## Por qué puede no aparecer en Ajustes > Teclados

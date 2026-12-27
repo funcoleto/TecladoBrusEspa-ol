@@ -29,6 +29,9 @@ final class KeyboardViewController: UIInputViewController {
                 guard !text.isEmpty else { return }
                 self.textDocumentProxy.insertText(text)
                 self.state.voiceText = ""
+            },
+            onDismissKeyboard: { [weak self] in
+                self?.dismissKeyboard()
             }
         )
 

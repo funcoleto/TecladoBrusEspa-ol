@@ -11,9 +11,20 @@ final class TinyASRManager: ObservableObject {
     @Published var errorMessage: String?
 
     var fullText: String {
-        if partialText.isEmpty { return committedText }
-        if committedText.isEmpty { return partialText }
-        return committedText + " " + partialText
+        get {
+            if partialText.isEmpty { return committedText }
+            if committedText.isEmpty { return partialText }
+            return committedText + " " + partialText
+        }
+        set {
+            committedText = newValue
+            partialText = ""
+        }
+    }
+
+    func clearText() {
+        committedText = ""
+        partialText = ""
     }
 
     private var models: OpaquePointer?
@@ -151,6 +162,79 @@ final class TinyASRManager: ObservableObject {
         if let defaults = UserDefaults(suiteName: appGroupID) {
             defaults.set(trimmed, forKey: "pendingDictationText")
             defaults.set(Date().timeIntervalSince1970, forKey: "dictationTimestamp")
+        }
+    }
+
+    func transcribeAudioFile(url: URL) {
+        guard let models else {
+            errorMessage = "El modelo tinyasr no está cargado."
+            return
+        }
+
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer {
+            if accessing { url.stopAccessingSecurityScopedResource() }
+        }
+
+        errorMessage = nil
+        statusMessage = "Transcribiendo audio..."
+        committedText = ""
+        partialText = ""
+
+        var errBuf = [CChar](repeating: 0, count: 512)
+        guard let fileSession = tinyasr_session_new(models, "es", nil, 0, 0, &errBuf, errBuf.count) else {
+            errorMessage = "No se pudo iniciar sesión: \(String(cString: errBuf))"
+            statusMessage = "Error al transcribir"
+            return
+        }
+        defer { tinyasr_session_free(fileSession) }
+
+        do {
+            let audioFile = try AVAudioFile(forReading: url)
+            let inputFormat = audioFile.processingFormat
+            guard let audioConverter = AVAudioConverter(from: inputFormat, to: targetFormat) else {
+                errorMessage = "No se pudo convertir el formato del audio."
+                statusMessage = "Error de formato"
+                return
+            }
+
+            let chunkFrames: AVAudioFrameCount = 4096
+            guard let readBuffer = AVAudioPCMBuffer(pcmFormat: inputFormat, frameCapacity: chunkFrames) else { return }
+
+            while audioFile.framePosition < audioFile.length {
+                try audioFile.read(into: readBuffer, frameCount: chunkFrames)
+                if readBuffer.frameLength == 0 { break }
+
+                let ratio = 16000.0 / inputFormat.sampleRate
+                let outCapacity = AVAudioFrameCount(Double(readBuffer.frameLength) * ratio) + 64
+                guard let outBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: outCapacity) else { continue }
+
+                var convError: NSError?
+                var inputProvided = false
+                audioConverter.convert(to: outBuffer, error: &convError) { _, outStatus in
+                    if inputProvided {
+                        outStatus.pointee = .noDataNow
+                        return nil
+                    }
+                    inputProvided = true
+                    outStatus.pointee = .haveData
+                    return readBuffer
+                }
+
+                if convError == nil, outBuffer.frameLength > 0, let floatData = outBuffer.floatChannelData?[0] {
+                    if let cStr = tinyasr_session_push(fileSession, floatData, Int(outBuffer.frameLength)) {
+                        parseEvents(jsonString: String(cString: cStr))
+                    }
+                }
+            }
+
+            if let cStr = tinyasr_session_finish(fileSession) {
+                parseEvents(jsonString: String(cString: cStr))
+            }
+            statusMessage = "Audio transcrito"
+        } catch {
+            errorMessage = "Error al leer el audio: \(error.localizedDescription)"
+            statusMessage = "Error al transcribir"
         }
     }
 
