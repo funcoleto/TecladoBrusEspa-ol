@@ -43,6 +43,15 @@ struct ContentView: View {
         translationTarget = code
     }
 
+    private func cancelTranslation() {
+        // Invalidar la generación en curso: su resultado tardío se descartará.
+        // Poner la configuración a nil cancela la tarea de `.translationTask`.
+        translationGeneration += 1
+        isTranslating = false
+        translationConfiguration = nil
+        asrManager.statusMessage = "Traducción cancelada"
+    }
+
     private func startTranslation() {
         guard translationSource != translationTarget else { return }
         // Disparador correcto: asignar una nueva Configuration es lo que
@@ -187,15 +196,26 @@ struct ContentView: View {
                     .buttonStyle(.bordered)
                     .disabled(isTranslating)
 
-                    Button {
-                        startTranslation()
-                    } label: {
-                        Label(isTranslating ? "Traduciendo…" : "Traducir", systemImage: "translate")
-                            .font(.caption)
-                            .frame(maxWidth: .infinity)
+                    if isTranslating {
+                        Button(role: .destructive) {
+                            cancelTranslation()
+                        } label: {
+                            Label("Cancelar", systemImage: "xmark.circle")
+                                .font(.caption)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    } else {
+                        Button {
+                            startTranslation()
+                        } label: {
+                            Label("Traducir", systemImage: "translate")
+                                .font(.caption)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(asrManager.fullText.isEmpty || translationSource == translationTarget)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(asrManager.fullText.isEmpty || isTranslating || translationSource == translationTarget)
                 }
                 #endif
 
