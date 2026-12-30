@@ -16,7 +16,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "871678D9910F4519B9D2F0D3"
+               BlueprintIdentifier = "5A1E00000000000000000025"
                BuildableName = "TecladoBrusKeyboard.appex"
                BlueprintName = "TecladoBrusKeyboard"
                ReferencedContainer = "container:Teclado Brus.xcodeproj">

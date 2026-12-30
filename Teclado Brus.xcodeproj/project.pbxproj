@@ -7,15 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7ACFEE0830E1A89A00C81329 /* TecladoBrusKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3946BAFD15E640FEA7481F26 /* TecladoBrusKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A1E00000000000000000002 /* TecladoBrusShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1E00000000000000000001 /* TecladoBrusShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A1E00000000000000000022 /* TecladoBrusKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1E00000000000000000021 /* TecladoBrusKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		D8269E134FC84DF498B24568 /* PBXContainerItemProxy */ = {
+		5A1E00000000000000000003 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 7ACFED8830E19C1200C81329 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 871678D9910F4519B9D2F0D3;
+			remoteInfo = TecladoBrusShare;
+		};
+		5A1E00000000000000000023 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7ACFED8830E19C1200C81329 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1E00000000000000000025;
 			remoteInfo = TecladoBrusKeyboard;
 		};
 /* End PBXContainerItemProxy section */
@@ -27,7 +35,8 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				7ACFEE0830E1A89A00C81329 /* TecladoBrusKeyboard.appex in Embed Foundation Extensions */,
+				5A1E00000000000000000002 /* TecladoBrusShare.appex in Embed Foundation Extensions */,
+				5A1E00000000000000000022 /* TecladoBrusKeyboard.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -35,7 +44,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		3946BAFD15E640FEA7481F26 /* TecladoBrusKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TecladoBrusKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1E00000000000000000001 /* TecladoBrusShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TecladoBrusShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1E00000000000000000021 /* TecladoBrusKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TecladoBrusKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7ACFED9030E19C1200C81329 /* Teclado Brus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Teclado Brus.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCBE205467F348128E3C0B47 /* TinyASR.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TinyASR.xcframework; path = Vendor/TinyASR.xcframework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -46,7 +56,12 @@
 			path = "Teclado Brus";
 			sourceTree = "<group>";
 		};
-		F433C3A307274A22AFC7F774 /* TecladoBrusKeyboard */ = {
+		F433C3A307274A22AFC7F774 /* TecladoBrusShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TecladoBrusShare;
+			sourceTree = "<group>";
+		};
+		5A1E00000000000000000029 /* TecladoBrusKeyboard */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TecladoBrusKeyboard;
 			sourceTree = "<group>";
@@ -68,13 +83,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1E00000000000000000027 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		7ACFED8730E19C1200C81329 = {
 			isa = PBXGroup;
 			children = (
-				F433C3A307274A22AFC7F774 /* TecladoBrusKeyboard */,
+				F433C3A307274A22AFC7F774 /* TecladoBrusShare */,
+				5A1E00000000000000000029 /* TecladoBrusKeyboard */,
 				FCBE205467F348128E3C0B47 /* TinyASR.xcframework */,
 				7ACFED9230E19C1200C81329 /* Teclado Brus */,
 				7ACFED9130E19C1200C81329 /* Products */,
@@ -84,7 +107,8 @@
 		7ACFED9130E19C1200C81329 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				3946BAFD15E640FEA7481F26 /* TecladoBrusKeyboard.appex */,
+				5A1E00000000000000000001 /* TecladoBrusShare.appex */,
+				5A1E00000000000000000021 /* TecladoBrusKeyboard.appex */,
 				7ACFED9030E19C1200C81329 /* Teclado Brus.app */,
 			);
 			name = Products;
@@ -106,6 +130,7 @@
 			);
 			dependencies = (
 				AD71B1CA64E04561B015FCB7 /* PBXTargetDependency */,
+				5A1E00000000000000000024 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				7ACFED9230E19C1200C81329 /* Teclado Brus */,
@@ -117,9 +142,9 @@
 			productReference = 7ACFED9030E19C1200C81329 /* Teclado Brus.app */;
 			productType = "com.apple.product-type.application";
 		};
-		871678D9910F4519B9D2F0D3 /* TecladoBrusKeyboard */ = {
+		871678D9910F4519B9D2F0D3 /* TecladoBrusShare */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 962ED9A06BE1421197299230 /* Build configuration list for PBXNativeTarget "TecladoBrusKeyboard" */;
+			buildConfigurationList = 962ED9A06BE1421197299230 /* Build configuration list for PBXNativeTarget "TecladoBrusShare" */;
 			buildPhases = (
 				D336F7BCAFEA49F98BE46058 /* Sources */,
 				E79FC6A2E47D40C692B26349 /* Frameworks */,
@@ -130,11 +155,31 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				F433C3A307274A22AFC7F774 /* TecladoBrusKeyboard */,
+				F433C3A307274A22AFC7F774 /* TecladoBrusShare */,
+			);
+			name = TecladoBrusShare;
+			productName = TecladoBrusShare;
+			productReference = 5A1E00000000000000000001 /* TecladoBrusShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5A1E00000000000000000025 /* TecladoBrusKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1E00000000000000000032 /* Build configuration list for PBXNativeTarget "TecladoBrusKeyboard" */;
+			buildPhases = (
+				5A1E00000000000000000026 /* Sources */,
+				5A1E00000000000000000027 /* Frameworks */,
+				5A1E00000000000000000028 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A1E00000000000000000029 /* TecladoBrusKeyboard */,
 			);
 			name = TecladoBrusKeyboard;
 			productName = TecladoBrusKeyboard;
-			productReference = 3946BAFD15E640FEA7481F26 /* TecladoBrusKeyboard.appex */;
+			productReference = 5A1E00000000000000000021 /* TecladoBrusKeyboard.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -167,13 +212,21 @@
 			projectRoot = "";
 			targets = (
 				7ACFED8F30E19C1200C81329 /* Teclado Brus */,
-				871678D9910F4519B9D2F0D3 /* TecladoBrusKeyboard */,
+				871678D9910F4519B9D2F0D3 /* TecladoBrusShare */,
+				5A1E00000000000000000025 /* TecladoBrusKeyboard */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		083A26A07B314EFD97926DB1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1E00000000000000000028 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -204,18 +257,55 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1E00000000000000000026 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		AD71B1CA64E04561B015FCB7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 871678D9910F4519B9D2F0D3 /* TecladoBrusKeyboard */;
-			targetProxy = D8269E134FC84DF498B24568 /* PBXContainerItemProxy */;
+			target = 871678D9910F4519B9D2F0D3 /* TecladoBrusShare */;
+			targetProxy = 5A1E00000000000000000003 /* PBXContainerItemProxy */;
+		};
+		5A1E00000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1E00000000000000000025 /* TecladoBrusKeyboard */;
+			targetProxy = 5A1E00000000000000000023 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		64F4613992834D169F2F309A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TecladoBrusShare/TecladoBrusShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3U64K6S6NA;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "TecladoBrusShare-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.desarrolloswebapp.Teclado-Brus.TecladoBrusShare";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5A1E00000000000000000031 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TecladoBrusKeyboard/TecladoBrusKeyboard.entitlements;
@@ -454,6 +544,31 @@
 		FC2446600BAD49F7ABE535ED /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TecladoBrusShare/TecladoBrusShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3U64K6S6NA;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "TecladoBrusShare-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.desarrolloswebapp.Teclado-Brus.TecladoBrusShare";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5A1E00000000000000000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TecladoBrusKeyboard/TecladoBrusKeyboard.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -497,11 +612,20 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		962ED9A06BE1421197299230 /* Build configuration list for PBXNativeTarget "TecladoBrusKeyboard" */ = {
+		962ED9A06BE1421197299230 /* Build configuration list for PBXNativeTarget "TecladoBrusShare" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				FC2446600BAD49F7ABE535ED /* Debug */,
 				64F4613992834D169F2F309A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1E00000000000000000032 /* Build configuration list for PBXNativeTarget "TecladoBrusKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1E00000000000000000030 /* Debug */,
+				5A1E00000000000000000031 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

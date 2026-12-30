@@ -6,10 +6,70 @@ import Translation
 
 struct ContentView: View {
     @ObservedObject var asrManager: TinyASRManager
+    @Environment(\.scenePhase) private var scenePhase
     @State private var testText = ""
     @State private var showAudioImporter = false
     @State private var copiedFeedback = false
-    @State private var translateTrigger = false
+    #if canImport(Translation)
+    @State private var translationConfiguration: TranslationSession.Configuration?
+    #endif
+    @State private var isTranslating = false
+    @State private var translationSuccessMessage = "Traducido ES → EN"
+    @State private var translationSource = "es"
+    @State private var translationTarget = "en"
+    @State private var translationGeneration = 0
+
+    #if canImport(Translation)
+    private let translationLanguageCodes = ["es", "en", "it", "pt", "fr", "de"]
+
+    private func translationLanguageName(_ code: String) -> String {
+        switch code {
+        case "en": return "English (EN)"
+        case "it": return "Italiano (IT)"
+        case "pt": return "Português (PT)"
+        case "fr": return "Français (FR)"
+        case "de": return "Deutsch (DE)"
+        default: return "Español (ES)"
+        }
+    }
+
+    private func selectTranslationSource(_ code: String) {
+        if code == translationTarget { translationTarget = translationSource }
+        translationSource = code
+    }
+
+    private func selectTranslationTarget(_ code: String) {
+        if code == translationSource { translationSource = translationTarget }
+        translationTarget = code
+    }
+
+    private func startTranslation() {
+        guard translationSource != translationTarget else { return }
+        // Disparador correcto: asignar una nueva Configuration es lo que
+        // hace que `.translationTask` ejecute su acción.
+        translationGeneration += 1
+        let generation = translationGeneration
+        let label = "\(translationSource.uppercased()) → \(translationTarget.uppercased())"
+        asrManager.statusMessage = "Traduciendo \(label)…"
+        translationSuccessMessage = "Traducido \(label)"
+        isTranslating = true
+        translationConfiguration = TranslationSession.Configuration(
+            source: Locale.Language(identifier: translationSource),
+            target: Locale.Language(identifier: translationTarget)
+        )
+        // Watchdog: si la sesión no responde en 30 s (p. ej. esperando la
+        // descarga de un idioma), se cancela y se desbloquea la UI.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 30_000_000_000)
+            if isTranslating && translationGeneration == generation {
+                translationGeneration += 1
+                isTranslating = false
+                translationConfiguration = nil
+                asrManager.statusMessage = "La traducción tardó demasiado (30 s); inténtalo de nuevo. Puede estar descargando el paquete de idioma."
+            }
+        }
+    }
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -25,6 +85,20 @@ struct ContentView: View {
                             .font(.caption)
                             .foregroundStyle(.red)
                     }
+                    if asrManager.isTranscribingFile {
+                        ProgressView(value: asrManager.transcriptionProgress) {
+                            Text("Transcribiendo audio… \(Int(asrManager.transcriptionProgress * 100))%")
+                                .font(.caption)
+                        }
+                    }
+                    Picker("Idioma de reconocimiento", selection: $asrManager.selectedLanguage) {
+                        Text("ES").tag("es")
+                        Text("EN").tag("en")
+                        Text("IT").tag("it")
+                        Text("PT").tag("pt")
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(asrManager.isTranscribingFile || asrManager.isRecording)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -77,20 +151,53 @@ struct ContentView: View {
                             .font(.caption)
                     }
                     .buttonStyle(.bordered)
+                    .disabled(asrManager.isTranscribingFile)
 
-                    #if canImport(Translation)
-                    if #available(iOS 18.0, *) {
-                        Button {
-                            translateTrigger.toggle()
-                        } label: {
-                            Label("ES→EN", systemImage: "translate")
-                                .font(.caption)
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(asrManager.fullText.isEmpty)
-                    }
-                    #endif
                 }
+                #if canImport(Translation)
+                HStack(spacing: 8) {
+                    Menu {
+                        ForEach(translationLanguageCodes, id: \.self) { code in
+                            Button(translationLanguageName(code)) { selectTranslationSource(code) }
+                        }
+                    } label: {
+                        Label("Origen: \(translationSource.uppercased())", systemImage: "chevron.down")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(isTranslating)
+
+                    Button {
+                        swap(&translationSource, &translationTarget)
+                    } label: {
+                        Image(systemName: "arrow.left.arrow.right")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(isTranslating)
+
+                    Menu {
+                        ForEach(translationLanguageCodes, id: \.self) { code in
+                            Button(translationLanguageName(code)) { selectTranslationTarget(code) }
+                        }
+                    } label: {
+                        Label("Destino: \(translationTarget.uppercased())", systemImage: "chevron.down")
+                            .font(.caption)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(isTranslating)
+
+                    Button {
+                        startTranslation()
+                    } label: {
+                        Label(isTranslating ? "Traduciendo…" : "Traducir", systemImage: "translate")
+                            .font(.caption)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(asrManager.fullText.isEmpty || isTranslating || translationSource == translationTarget)
+                }
+                #endif
 
                 HStack(spacing: 12) {
                     Button {
@@ -106,8 +213,8 @@ struct ContentView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(asrManager.isRecording ? .red : .blue)
 
-                    Button("Enviar al teclado") {
-                        asrManager.saveTextForKeyboard(asrManager.fullText)
+                    ShareLink(item: asrManager.fullText) {
+                        Label("Compartir", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.bordered)
                     .disabled(asrManager.fullText.isEmpty)
@@ -118,9 +225,9 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Prueba el teclado aquí")
                         .font(.subheadline.bold())
-                    TextField("Toca aquí y cambia al Teclado Brus...", text: $testText)
+                    TextField("Escribe o pega aquí para probar…", text: $testText)
                         .textFieldStyle(.roundedBorder)
-                    Text("Para activarlo: Ajustes > General > Teclado > Teclados > Añadir nuevo teclado > Teclado Brus.")
+                    Text("También puedes compartir un audio a Teclado Brus desde cualquier app y se transcribirá aquí. El teclado nativo de iOS no se modifica: copia el texto y pégalo donde quieras.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -135,53 +242,50 @@ struct ContentView: View {
                 allowsMultipleSelection: false
             ) { result in
                 if case .success(let urls) = result, let url = urls.first {
-                    asrManager.transcribeAudioFile(url: url)
+                    Task { await asrManager.transcribeAudioFile(url: url) }
+                }
+            }
+            .task {
+                // Audio recibido vía Share Extension mientras la app no estaba en primer plano.
+                await asrManager.processPendingSharedAudio()
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    Task { await asrManager.processPendingSharedAudio() }
                 }
             }
             #if canImport(Translation)
-            .modifier(TranslationHelperModifier(
-                trigger: $translateTrigger,
-                text: $asrManager.fullText,
-                statusMessage: $asrManager.statusMessage
-            ))
+            .translationTask(translationConfiguration) { session in
+                let generation = translationGeneration
+                let sourceText = asrManager.fullText
+                guard !sourceText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    await MainActor.run {
+                        guard translationGeneration == generation else { return }
+                        isTranslating = false
+                        translationConfiguration = nil
+                    }
+                    return
+                }
+                do {
+                    let response = try await session.translate(sourceText)
+                    await MainActor.run {
+                        // Si el watchdog ya canceló esta traducción, ignorar su resultado tardío.
+                        guard translationGeneration == generation else { return }
+                        asrManager.fullText = response.targetText
+                        asrManager.statusMessage = translationSuccessMessage
+                        isTranslating = false
+                        translationConfiguration = nil
+                    }
+                } catch {
+                    await MainActor.run {
+                        guard translationGeneration == generation else { return }
+                        asrManager.statusMessage = "Error al traducir: \(error.localizedDescription)"
+                        isTranslating = false
+                        translationConfiguration = nil
+                    }
+                }
+            }
             #endif
         }
     }
 }
-
-#if canImport(Translation)
-private struct TranslationHelperModifier: ViewModifier {
-    @Binding var trigger: Bool
-    @Binding var text: String
-    @Binding var statusMessage: String
-
-    func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
-            content
-                .translationTask(
-                    TranslationSession.Configuration(
-                        source: Locale.Language(identifier: "es"),
-                        target: Locale.Language(identifier: "en")
-                    )
-                ) { session in
-                    guard trigger, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-                    do {
-                        let response = try await session.translate(text)
-                        await MainActor.run {
-                            text = response.targetText
-                            statusMessage = "Traducido ES → EN"
-                            trigger = false
-                        }
-                    } catch {
-                        await MainActor.run {
-                            statusMessage = "Error al traducir: \(error.localizedDescription)"
-                            trigger = false
-                        }
-                    }
-                }
-        } else {
-            content
-        }
-    }
-}
-#endif
